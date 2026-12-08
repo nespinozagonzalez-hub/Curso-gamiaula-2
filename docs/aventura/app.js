@@ -1,15 +1,15 @@
 import {matchesKey} from './keys.js';
-import {GYMS,SOURCES,STARTER} from './content.js?v=final3';
-import {AVATARS,TRAITS,portrait,introScreen,characterScreen} from './profile.js?v=moodle1';
-import {SAVE_KEY,newState,normalizeState,startBattle,answerBattle,availableCompanions} from './core.js?v=reading5';
-import {battleScreen,trainerSprite,mountDialogue,finishDialogue,stopDialogue} from './combat.js?v=retro1';
+import {GYMS,SOURCES,STARTER} from './content.js?v=biodex2';
+import {AVATARS,TRAITS,portrait,introScreen,characterScreen} from './profile.js?v=biodex2';
+import {SAVE_KEY,newState,normalizeState,startBattle,answerBattle,availableCompanions} from './core.js?v=biodex2';
+import {battleScreen,trainerSprite,mountDialogue,finishDialogue,stopDialogue} from './combat.js?v=biodex2';
 import {fullscreenControl,leaveExpandedView,toggleFullscreen} from './immersive.js?v=moodle1';
 const $=s=>document.querySelector(s), e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=newState(),storageOK=true,slide=0,lastGym=0,revealed=0,audioContext;
+let state=newState(),storageOK=true,slide=0,lastGym=0,revealed=0,tutorialDemo=false,audioContext;
 let combatUI={id:0,phase:'intro',effect:''},effectTimer=null,effectToken=0;
 const reducedMotion=()=>state.motion==='reduced'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resetCombatUI(){clearTimeout(effectTimer);effectToken++;combatUI={id:0,phase:'intro',effect:''};stopDialogue();}
-function animateCombat(kind,value){clearTimeout(effectTimer);const token=++effectToken;combatUI={id:state.battle.id,phase:'effect',effect:kind,value};render();effectTimer=setTimeout(()=>{if(token!==effectToken||routeView().view!=='combate'||!state.battle)return;combatUI.phase=state.battle.pending?'feedback':'support';render();},reducedMotion()?60:1050);}
+function animateCombat(kind,value){clearTimeout(effectTimer);const token=++effectToken;combatUI={id:state.battle.id,phase:'effect',effect:kind,value};render();effectTimer=setTimeout(()=>{if(token!==effectToken||routeView().view!=='combate'||!state.battle)return;combatUI.phase=state.battle.pending?'feedback':'support';render();},reducedMotion()?80:950);}
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw)state=normalizeState(JSON.parse(raw));}catch{storageOK=false;}
 const gym=id=>GYMS.find(g=>g.id===Number(id));
 const entryGym=gym(document.body.dataset.gym);
@@ -32,21 +32,41 @@ function sourceModal(key){
  if(!source)return;
  modal('Material de consulta',`<h3>${e(source.title)}</h3><a class="btn" href="${e(source.url)}" target="_blank" rel="noopener noreferrer">Abrir fuente ↗</a>`);
 }
-function shell(body,view,title){
- const count=state.captured.length;
- const navItem=(route,label)=>`<a href="#${route}" class="nav-item${view===route?' active':''}"${view===route?' aria-current="page"':''}>${label}</a>`;
- $('#app').innerHTML=`
- <aside class="sidebar expedition-sidebar">
-  <a class="brand" href="#ruta"><img class="course-logo" src="../assets/logo-gamiaula.png" alt="GamiAula Academia" width="112" height="45"><span>AulaDex</span></a>
-  <nav aria-label="Navegación de la aventura">${navItem('ruta','La ruta')}${navItem('biodex','Mi BioDex')}${navItem('personaje','Mi personaje')}</nav>
-  <div class="passport"><span class="eyebrow">TU PASAPORTE</span>${portrait(state.avatar,'passport-portrait')}<strong>${e(state.name)}</strong><div class="badge-row">${GYMS.map(g=>`<span class="mini-badge ${state.captured.includes(g.id)?'earned':''}" title="${e(g.badge)}">${g.glyph}</span>`).join('')}</div><div class="progress-track"><i style="width:${count*25}%"></i></div><small>${count} de 4 bioformas registradas</small></div>
- </aside>
- <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">DESATA TU CREATIVIDAD LÚDICA</span><span class="crumb">AulaDex <span>/</span> ${e(title)}</span></div>
-   <div class="top-actions"><a class="focus-route" href="#ruta">La ruta</a><button class="text-btn game-backup" data-action="backup">Mi partida</button><button class="icon-btn font-button" data-action="font-settings" aria-label="Elegir tipografía" title="Tipografía: lectura clara o retro">Aa</button><button class="icon-btn motion-button" data-action="motion" aria-label="${state.motion==='reduced'?'Usar movimiento según el dispositivo':'Reducir movimiento'}" aria-pressed="${reducedMotion()}" title="Movimiento reducido">◫</button><button class="icon-btn" data-action="sound" aria-label="${state.sound?'Desactivar':'Activar'} sonido" title="Sonido">${state.sound?'♫':'♪'}</button>${fullscreenControl()}</div>
+function mountConsole(){
+ $('#app').innerHTML=`<div class="game-console">
+  <header class="console-header">
+   <a class="console-brand" href="#ruta" aria-label="AulaDex, la ruta"><img src="../assets/logo-gamiaula.png" alt="" width="82" height="33"><span>AulaDex</span></a>
+   <div class="console-screen-label" id="console-title"></div>
+   <div class="console-controls"><button class="console-menu" data-action="menu" aria-haspopup="dialog"><span aria-hidden="true">☰</span> Menú</button>${fullscreenControl()}</div>
   </header>
-  <main id="main" tabindex="-1">${storageOK?'':'<p class="storage-notice" role="status">El navegador bloqueó el guardado local. Descarga una copia desde Mi partida.</p>'}${body}</main>
+  <main id="main" class="console-screen" tabindex="-1"></main>
+  <footer class="console-dock">
+   <nav id="console-nav" aria-label="Navegación de AulaDex" hidden>
+    <a href="#ruta"><span aria-hidden="true">◇</span> Ruta</a>
+    <a href="#biodex"><span aria-hidden="true">▣</span> BioDex</a>
+    <a href="#personaje"><span aria-hidden="true">✦</span> Forja</a>
+   </nav>
+   <span id="console-progress"></span>
+   <span id="console-save" class="console-save"></span>
+  </footer>
  </div>`;
+}
+
+function shell(body,view,title){
+ const screen=$('#main');
+ const scroll=screen.dataset.view===view?screen.scrollTop:0;
+ screen.dataset.view=view;
+ screen.innerHTML=`${storageOK?'':'<p class="storage-notice" role="status">El navegador bloqueó el guardado. Puedes descargar tu partida desde el menú.</p>'}${body}`;
+ screen.scrollTop=scroll;
+ $('#console-title').textContent=title;
+ $('#console-nav').hidden=!state.profileReady;
+ for(const link of $('#console-nav').querySelectorAll('a')){
+  if(link.hash===`#${view}`)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ $('#console-progress').textContent=state.profileReady?`${state.captured.length}/${GYMS.length} capturas`:'';
+ $('#console-save').textContent=storageOK?'Guardado local':'Guardado bloqueado';
+ $('#console-save').classList.toggle('warning',!storageOK);
 }
 function routeView(){
  const route=location.hash.slice(1)||defaultRoute;
@@ -60,13 +80,18 @@ function render(){
  document.documentElement.dataset.font=state.font;
  if(r.view!=='combate')resetCombatUI();
  if(r.view==='personaje'){
-  $('#app').innerHTML=characterScreen(state);
+  shell(characterScreen(state),'personaje','Forja');
   document.title='Mi personaje · AulaDex';
   return;
  }
  if(!state.profileReady||r.view==='inicio'){
-  $('#app').innerHTML=introScreen(state,storageOK);
+  shell(introScreen(state,storageOK,starterSprite()),'inicio','Ingreso');
   document.title='Ingreso a la aventura · AulaDex';
+  return;
+ }
+ if(r.view==='captura-guia'){
+  shell(captureTutorial(),'captura-guia','Tutorial de captura');
+  document.title='Tutorial de captura · AulaDex';
   return;
  }
  if(r.view==='biodex'){
@@ -89,7 +114,7 @@ function render(){
  if(r.view==='captura'&&!state.completed.includes(g.id)){go(`gimnasio-${g.id}`);return;}
  const views={gimnasio:gate,preparar:prepare,combate:battle,captura:capture};
  shell(views[r.view](g),r.view,g.name);
- if(r.view==='combate'){mountDialogue(reducedMotion());$('.rpg-dialogue')?.focus({preventScroll:true});}
+ if(r.view==='combate'){mountDialogue(reducedMotion());$('.duel-dialogue, .duel-question')?.focus({preventScroll:true});}
  document.title=`${g.name} · AulaDex`;
 }
 function gymStage(g){
@@ -159,8 +184,54 @@ function companionPicker(g){
  return `<div class="thinking"><label for="companion">Bioforma para el combate</label><select id="companion">${choices.map(id=>`<option value="${id}">${e(companionName(id))}${id?'':' · Inicial'}</option>`).join('')}</select><small>${g.id===1?'Chispa te acompaña en tu primer combate.':'Cada bioforma ofrece las mismas opciones de apoyo.'}</small></div>`;
 }
 function battle(g){const b=state.battle;if(combatUI.id!==g.id)combatUI={id:g.id,phase:b.pending?'feedback':b.introSeen?'question':'intro',effect:b.pending||''};return battleScreen(g,state,combatUI,portrait,companionName(b.companion),b.companion?sprite(b.companion):starterSprite());}
-function capture(g){const caught=state.captured.includes(g.id),fresh=revealed===g.id;return `<section class="capture-panel ${caught?'caught':''} ${fresh?'fresh':''}" style="--gym:${g.color}"><p class="eyebrow">${caught?'BIOFORMA REGISTRADA':'BATALLA SUPERADA / UN NUEVO VÍNCULO'}</p><h1>${caught?`¡${g.creature} se une a tu aventura!`:'Algo se mueve entre la luz…'}</h1><p class="capture-intro">${caught?'Tu insignia y tu bioforma ya forman parte de tu BioDex.':`${g.trainer} te entrega la insignia ${g.badge}. Una bioforma ha respondido a tu estrategia.`}</p><div class="capture-orbit">${sprite(g.id,caught?'revealed':'silhouette')}<span class="orbit o1"></span><span class="orbit o2"></span><span class="spark">✦</span></div><span class="tag">${caught?`${g.element} / ${g.species}`:'VÍNCULO DISPONIBLE'}</span>${caught?`<p class="creature-lore">${e(g.lore)}</p><div class="reward-note"><label for="reward-note">Una idea para llevar a mi clase <span>(opcional)</span></label><textarea id="reward-note" data-note="${g.id}" maxlength="1200" placeholder="${e(g.reflection)}">${e(state.notes[g.id]||'')}</textarea><small>Se guarda con la ficha de tu captura.</small></div><div class="button-row"><a class="btn" href="#biodex">Ver mi BioDex →</a><a class="btn secondary" href="#ruta">Volver a la ruta</a></div>${state.captured.length===4?`<div class="league-finish"><strong>✦ Colección completa</strong><p>Ganaste los cuatro vínculos. Consulta el cierre del curso en Moodle.</p></div>`:''}`:`<button class="btn golden" data-action="capture" data-id="${g.id}">Vincular y capturar bioforma ✦</button>`}</section>`;}
-const starterSprite=()=>'<img class="starter-sprite" src="./assets/chispa.png" alt="Chispa" width="192" height="192">';
+function capture(g){
+ const caught=state.captured.includes(g.id),fresh=revealed===g.id;
+ return `<section class="capture-console ${fresh?'capture-success':''}" style="--capture-accent:${g.color}">
+  <div class="capture-platform">${caught?sprite(g.id,'registered-sprite'):`<div class="sprite sprite-${g.id} silhouette" aria-hidden="true"></div>`}<span class="capture-light" aria-hidden="true"></span></div>
+  <div class="capture-copy">
+   <p class="eyebrow">${caught?'BIODEX ACTUALIZADO':'CAPTURA DISPONIBLE'}</p>
+   <h1>${caught?`¡${e(g.creature)} se ha unido!`:'Vincula la bioforma'}</h1>
+   <p>${caught?e(g.lore):`Superaste los cuatro sellos de ${e(g.name)}. Activa el vínculo para registrar la bioforma que encontraste.`}</p>
+   ${caught?`<p class="capture-counter">${state.captured.length} de ${GYMS.length} capturas</p>
+    <div class="reward-note"><label for="reward-note">Una idea para tu aula <span>(opcional)</span></label><textarea id="reward-note" data-note="${g.id}" maxlength="1200" placeholder="${e(g.reflection)}">${e(state.notes[g.id]||'')}</textarea></div>
+    <div class="button-row"><a class="btn golden" href="#biodex">Ver mi BioDex →</a><a class="btn secondary" href="#ruta">Volver a la ruta</a></div>
+    ${state.captured.length===GYMS.length?'<p class="capture-counter">Colección completa. Consulta el cierre del curso en Moodle.</p>':''}`
+    :`<button class="btn golden" data-action="capture" data-id="${g.id}">Vincular y capturar bioforma ✦</button>`}
+  </div>
+ </section>`;
+}
+
+const starterSprite=()=>'<img class="starter-sprite" src="./assets/chispa-luz.png" alt="Chispa" width="460" height="350">';
+
+function captureTutorial(){
+ return `<section class="capture-console ${tutorialDemo?'capture-success':''}" style="--capture-accent:#80e8dc">
+  <div class="capture-platform">${starterSprite()}<span class="capture-light" aria-hidden="true"></span></div>
+  <div class="capture-copy">
+   <p class="eyebrow">BIOFORMA INICIAL · LUZ</p>
+   <h1>${tutorialDemo?'Chispa registrada':'Conoce a Chispa'}</h1>
+   <p>${tutorialDemo?'Revisa tu BioDex después de cada vínculo. Las bioformas registradas podrán acompañarte en los próximos gimnasios.':'Chispa te acompaña desde el inicio. Prueba con ella cómo funciona el registro en el BioDex.'}</p>
+   <ol class="capture-steps">
+    <li><strong>Supera el combate.</strong> Rompe los cuatro sellos del gimnasio.</li>
+    <li><strong>Vincula la bioforma.</strong> Usa el botón de captura al ganar.</li>
+    <li><strong>Revisa el BioDex.</strong> La criatura queda registrada al instante.</li>
+   </ol>
+   <div class="button-row">
+    ${tutorialDemo?'<button class="btn golden" data-action="finish-tutorial">Ir a la ruta →</button>':'<button class="btn golden" data-action="demo-capture">Practicar con Chispa ✦</button><button class="text-btn" data-action="finish-tutorial">Ir a la ruta →</button>'}
+   </div>
+   <p class="muted small">Chispa es tu compañera inicial. Las cuatro capturas se consiguen en los gimnasios.</p>
+  </div>
+ </section>`;
+}
+
+function gameMenu(){
+ modal('Menú de AulaDex',`<div class="console-menu-list">
+  ${state.profileReady?'<button class="btn secondary" data-action="tutorial">Cómo capturar</button>':'<button class="btn secondary" data-action="create-character">Crear mi personaje</button>'}
+  <button class="btn secondary" data-action="backup">Mi partida</button>
+  <button class="btn secondary" data-action="font-settings">Elegir tipografía</button>
+  <button class="btn secondary" data-action="motion">${state.motion==='reduced'?'Movimiento según el dispositivo':'Reducir movimiento'}</button>
+  <button class="btn secondary" data-action="sound">${state.sound?'Desactivar sonido':'Activar sonido'}</button>
+ </div>`);
+}
 function dex(){
  const count=state.captured.length;
  return `<a class="back-link" href="#ruta">← La ruta</a><div class="page-intro"><div><p class="eyebrow">ENTRENADOR/A · ${e(state.name)}</p><h1>Mi <em>BioDex.</em></h1><p>Chispa inicia tu equipo. Captura cuatro bioformas más en los gimnasios de la ruta.</p></div><div class="chapter-seal"><strong>0${count}</strong><span>/ 04<br>CAPTURADAS</span></div></div>
@@ -177,19 +248,29 @@ function restartPrompt(){modal('¿Reiniciar tu aventura?',`<p>Volverás al pról
 function restartAdventure(){
  const fresh={...newState(),sound:state.sound,motion:state.motion,font:state.font};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(fresh));}catch{toast('No se pudo reiniciar la partida. Revisa el almacenamiento de este navegador.');return;}
- resetCombatUI();state=fresh;storageOK=true;slide=0;lastGym=0;revealed=0;afterForge=defaultRoute;pendingImport=null;$('#import-file').value='';$('#dialog').close();go('inicio');toast('Tu nueva aventura empieza aquí.');
+ resetCombatUI();state=fresh;storageOK=true;slide=0;lastGym=0;revealed=0;tutorialDemo=false;afterForge=defaultRoute;pendingImport=null;$('#import-file').value='';$('#dialog').close();go('inicio');toast('Tu nueva aventura empieza aquí.');
 }
 document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action,g=gym(el.dataset.id);
  switch(a){
  case 'create-character':{
   const requestedGym=gym(routeView().id);
   afterForge=requestedGym?`gimnasio-${requestedGym.id}`:defaultRoute;
+  if($('#dialog').open)$('#dialog').close();
   go('personaje');break;
  }
  case 'enter-league':go('ruta');break;
+ case 'menu':gameMenu();break;
+ case 'tutorial':tutorialDemo=false;$('#dialog').close();go('captura-guia');break;
+ case 'demo-capture':tutorialDemo=true;beep(true);render();$('#main').focus({preventScroll:true});break;
+ case 'finish-tutorial':{
+  state.tutorialSeen=true;save();
+  const next=afterForge;
+  afterForge='ruta';
+  go(next);break;
+ }
  case 'edit-character':$('#dialog').close();go('personaje');break;
- case 'choose-avatar':{const id=Number(el.dataset.avatar);if(!AVATARS.some(a=>a.id===id))return;state.avatar=id;save();render();break;}
- case 'choose-trait':{if(!TRAITS.some(t=>t.id===el.dataset.trait))return;state.trait=el.dataset.trait;save();render();break;}
+ case 'choose-avatar':{const id=Number(el.dataset.avatar);if(!AVATARS.some(a=>a.id===id))return;state.avatar=id;save();render();$('[data-avatar="'+id+'"]')?.focus({preventScroll:true});break;}
+ case 'choose-trait':{if(!TRAITS.some(t=>t.id===el.dataset.trait))return;state.trait=el.dataset.trait;save();render();$('[data-trait="'+state.trait+'"]')?.focus({preventScroll:true});break;}
  case 'prepare':slide=state.captured.includes(g.id)?0:Math.min(2,Math.max(0,(state.prepared[g.id]||0)-1));lastGym=g.id;go(`preparar-${g.id}`);break;
  case 'next-slide':slide=Math.min(2,slide+1);render();$('#main').focus({preventScroll:true});break;
  case 'prev-slide':slide=Math.max(0,slide-1);render();break;
@@ -199,18 +280,32 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-a
   state.battle=startBattle(g.id,availableCompanions(state,g.id).includes(pick)?pick:0);
  }save();go(`combate-${g.id}`);break;
  case 'finish-dialog':finishDialogue();break;
- case 'dialog-advance':if(combatUI.phase!=='intro'||!state.battle)return;if(finishDialogue())return;state.battle.introSeen=true;combatUI.phase='question';save();render();break;
- case 'dialog-return':if(combatUI.phase!=='support')return;if(finishDialogue())return;combatUI.phase='question';combatUI.effect='';render();break;
- case 'answer':{const b=state.battle;if(!b||b.pending||combatUI.phase!=='question')return;const choice=Number(el.dataset.choice);if(b.eliminated.includes(choice))return;state.battle=answerBattle(b,gym(b.id).questions[b.order[b.cursor]],choice);save();beep(state.battle.pending==='correct');animateCombat(state.battle.pending);break;}
- case 'next-turn':{const b=state.battle;if(!b?.pending||combatUI.phase!=='feedback')return;if(finishDialogue())return;if(b.hp<=0){state.battle=null;save();lastGym=0;toast('Tu concentración vuelve a 100 en la próxima batalla. Repasa y reintenta.');go(`preparar-${b.id}`);}else if(b.enemy<=0){state.completed=[...new Set([...state.completed,b.id])];state.battle=null;save();go(`captura-${b.id}`);}else{if(b.pending==='correct'){b.cursor++;b.eliminated=[];}b.pending=null;b.selected=null;b.hint='';combatUI.phase='question';combatUI.effect='';save();render();}break;}
+ case 'dialog-advance':if(combatUI.phase!=='intro'||!state.battle)return;finishDialogue();state.battle.introSeen=true;combatUI.phase='question';save();render();break;
+ case 'dialog-return':if(combatUI.phase!=='support')return;finishDialogue();combatUI.phase='question';combatUI.effect='';render();break;
+ case 'choose-answer':{
+  const b=state.battle,choice=Number(el.dataset.choice);
+  if(!b||b.pending||combatUI.phase!=='question'||b.eliminated.includes(choice))return;
+  combatUI.choice=choice;
+  for(const option of document.querySelectorAll('.duel-answer')) option.setAttribute('aria-pressed',String(Number(option.dataset.choice)===choice));
+  $('[data-action="answer"]').disabled=false;
+  break;
+ }
+ case 'answer':{
+  const b=state.battle,choice=combatUI.choice;
+  if(!b||b.pending||combatUI.phase!=='question'||choice===undefined)return;
+  const result=answerBattle(b,gym(b.id).questions[b.order[b.cursor]],choice);
+  if(result===b)return;
+  state.battle=result;save();beep(result.pending==='correct');animateCombat(result.pending);break;
+ }
+ case 'next-turn':{const b=state.battle;if(!b?.pending||combatUI.phase!=='feedback')return;finishDialogue();if(b.hp<=0){state.battle=null;save();lastGym=0;toast('Tu concentración vuelve a 100 en la próxima batalla. Repasa y reintenta.');go(`preparar-${b.id}`);}else if(b.enemy<=0){state.completed=[...new Set([...state.completed,b.id])];state.battle=null;save();go(`captura-${b.id}`);}else{if(b.pending==='correct'){b.cursor++;b.eliminated=[];}b.pending=null;b.selected=null;b.hint='';combatUI.phase='question';combatUI.effect='';delete combatUI.choice;save();render();}break;}
  case 'hint':{const b=state.battle;if(!b||b.pending||b.focusUsed||combatUI.phase!=='question')return;b.hint=gym(b.id).questions[b.order[b.cursor]].hint;b.focusUsed=true;save();animateCombat('hint');break;}
  case 'heal':{const b=state.battle;if(!b||b.pending||b.healUsed||b.hp===100||combatUI.phase!=='question')return;const restored=Math.min(30,100-b.hp);b.hp+=restored;b.healUsed=true;save();beep(true);animateCombat('heal',restored);break;}
  case 'capture':if(!g||!state.completed.includes(g.id)||state.captured.includes(g.id))return;state.captured.push(g.id);revealed=g.id;save();beep(true);render();break;
  case 'reward':go(`captura-${g.id}`);break;
  case 'font-settings':fontSettings();break;
  case 'choose-font':if(!['readable','retro'].includes(el.dataset.font))return;state.font=el.dataset.font;save();document.documentElement.dataset.font=state.font;$('#dialog').close();break;
- case 'motion':state.motion=state.motion==='reduced'?'system':'reduced';save();render();toast(reducedMotion()?'Movimiento reducido activado':'Movimiento según tu dispositivo');break;
- case 'sound':state.sound=!state.sound;save();beep();render();toast(state.sound?'Sonido activado':'Sonido desactivado');break;
+ case 'motion':state.motion=state.motion==='reduced'?'system':'reduced';save();if($('#dialog').open)gameMenu();render();toast(reducedMotion()?'Movimiento reducido activado':'Movimiento según tu dispositivo');break;
+ case 'sound':state.sound=!state.sound;save();beep();if($('#dialog').open)gameMenu();render();toast(state.sound?'Sonido activado':'Sonido desactivado');break;
  case 'fullscreen':{const message=await toggleFullscreen();if(message)toast(message);break;}
  case 'source':sourceModal(el.dataset.key);break;case 'close':$('#dialog').close();break;case 'backup':backup();break;
  case 'restart':restartPrompt();break;
@@ -221,7 +316,14 @@ document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-a
  }
 });
 document.addEventListener('submit',async ev=>{
- if(ev.target.id==='character-form'){ev.preventDefault();const name=$('#character-name').value.trim();if(name.length<2){$('#character-error').textContent='Escribe un nombre o alias de al menos dos caracteres.';$('#character-name').focus();return;}const next=state.profileReady?'ruta':afterForge;state.name=name.slice(0,32);state.motto=$('#character-motto').value.trim().slice(0,80);state.profileReady=true;save();beep(true);go(next);return;}
+ if(ev.target.id==='character-form'){
+  ev.preventDefault();
+  const name=$('#character-name').value.trim();
+  if(name.length<2){$('#character-error').textContent='Escribe un nombre o alias de al menos dos caracteres.';$('#character-name').focus();return;}
+  const next=state.profileReady?'ruta':state.tutorialSeen?afterForge:'captura-guia';
+  state.name=name.slice(0,32);state.profileReady=true;
+  tutorialDemo=false;save();beep(true);go(next);return;
+ }
  if(ev.target.id!=='unlock-form')return;
  ev.preventDefault();
  const form=ev.target,g=gym(form.dataset.id),input=form.elements.code,button=form.querySelector('button');
@@ -246,11 +348,20 @@ document.querySelector('.skip').addEventListener('click',event=>{
  event.preventDefault();
  $('#main')?.focus();
 });
-document.addEventListener('input',ev=>{if(ev.target.dataset.note){state.notes[ev.target.dataset.note]=ev.target.value.slice(0,1200);save();const p=ev.target.parentElement.querySelector('.print-note');if(p)p.textContent=ev.target.value;}if(ev.target.id==='character-name'){state.name=ev.target.value.slice(0,32);const namePreview=$('#preview-name');if(namePreview)namePreview.textContent=state.name||'Tu nombre aquí';save();}if(ev.target.id==='character-motto'){state.motto=ev.target.value.slice(0,80);const motto=$('#preview-motto');if(motto)motto.textContent=state.motto||TRAITS.find(t=>t.id===state.trait).text;save();}});
-$('#dialog').addEventListener('close',()=>{const reading=!!$('#dialog-content').querySelector('.font-options');render();if(reading)document.querySelector('[data-action="font-settings"]')?.focus({preventScroll:true});});
+document.addEventListener('input',ev=>{
+ if(ev.target.dataset.note){state.notes[ev.target.dataset.note]=ev.target.value.slice(0,1200);save();}
+ if(ev.target.id==='character-name'){
+  state.name=ev.target.value.slice(0,32);
+  const preview=$('#preview-name');
+  if(preview)preview.textContent=state.name||'Tu nombre';
+  save();
+ }
+});
+$('#dialog').addEventListener('close',()=>{const reading=!!$('#dialog-content').querySelector('.font-options');render();if(reading)document.querySelector('[data-action="menu"]')?.focus({preventScroll:true});});
 let pendingImport=null;
 $('#import-file').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{if(f.size>128000)throw new Error('La copia supera el tamaño esperado. Selecciona una partida AulaDex.');pendingImport=normalizeState(JSON.parse(await f.text()));modal('Continuar con esta partida',`<p>La copia de <strong>${e(pendingImport.name||'Entrenador/a')}</strong> contiene ${pendingImport.captured.length} bioformas. Cargarla reemplazará la partida de este navegador.</p><p>Puedes cerrar esta ventana y descargar primero una copia de tu partida actual.</p><button class="btn" data-action="confirm-import">Cargar esta partida</button>`);}catch(err){toast(err instanceof SyntaxError?'El archivo no contiene una partida JSON válida.':err.message);}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#dialog').open&&leaveExpandedView()){ev.preventDefault();return;}if(!['Enter',' '].includes(ev.key)||ev.repeat||routeView().view!=='combate'||$('#dialog').open||ev.target.closest('button,a,input,textarea,select'))return;ev.preventDefault();if(finishDialogue())return;document.querySelector('.dialogue-next')?.click();});
-window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});$('#main')?.focus({preventScroll:true});});
+window.addEventListener('hashchange',()=>{render();$('#main').scrollTop=0;$('#main').focus({preventScroll:true});});
 window.addEventListener('storage',ev=>{if(ev.key===SAVE_KEY&&ev.newValue){try{resetCombatUI();state=normalizeState(JSON.parse(ev.newValue));render();toast('Partida actualizada desde otra pestaña.');}catch{}}});
+mountConsole();
 render();

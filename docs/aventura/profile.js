@@ -1,20 +1,61 @@
-import {fullscreenControl} from './immersive.js?v=moodle1';
+import {playerSprite} from './combat.js?v=biodex2';
 
-const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 export const AVATARS=[
- {id:1,label:'Sendero',description:'Abrigo verde · Brújula de viaje',color:'#35785c'},
- {id:2,label:'Nexo',description:'Abrigo azul · Cuaderno de campo',color:'#376caa'},
- {id:3,label:'Brasa',description:'Chaqueta cobre · Espíritu aventurero',color:'#b67929'},
- {id:4,label:'Aurora',description:'Capa violeta · Mirada serena',color:'#8053a7'}
+ {id:1,label:'Sendero',description:'Abrigo verde y brújula',color:'#79d9aa'},
+ {id:2,label:'Nexo',description:'Chaqueta azul y lentes',color:'#8fbaff'},
+ {id:3,label:'Brasa',description:'Chaqueta de cobre',color:'#ffad83'},
+ {id:4,label:'Aurora',description:'Capa violeta y cabello plateado',color:'#d0a7ff'}
 ];
+
 export const TRAITS=[
- {id:'curiosidad',label:'Curiosidad',symbol:'◇',text:'Cada pregunta abre un camino.'},
- {id:'ingenio',label:'Ingenio',symbol:'✧',text:'Una idea puede cambiar la ruta.'},
- {id:'constancia',label:'Constancia',symbol:'◈',text:'Cada intento deja una huella.'},
- {id:'colaboracion',label:'Colaboración',symbol:'✦',text:'Los mejores hallazgos se comparten.'}
+ {id:'curiosidad',label:'Curiosidad',symbol:'◇'},
+ {id:'ingenio',label:'Ingenio',symbol:'✧'},
+ {id:'constancia',label:'Constancia',symbol:'◈'},
+ {id:'colaboracion',label:'Colaboración',symbol:'✦'}
 ];
-export function portrait(id,cls=''){const a=AVATARS.find(a=>a.id===id)||AVATARS[0];return `<span class="avatar avatar-${a.id} ${cls}" role="img" aria-label="Avatar ${a.label}"></span>`;}
-const brand=`<a class="brand" href="#ruta"><img class="course-logo" src="../assets/logo-gamiaula.png" alt="GamiAula Academia" width="112" height="45"><span>AulaDex</span></a>`;
-function top(chapter){return `<header class="onboard-top">${brand}<span class="eyebrow">${chapter}</span><div class="onboard-actions"><button class="icon-btn font-button" data-action="font-settings" aria-label="Elegir tipografía" title="Tipografía: lectura clara o retro">Aa</button><button class="text-btn" data-action="backup">Mi partida</button>${fullscreenControl()}</div></header>`;}
-export function introScreen(state,storageOK){const returning=state.captured.length>0;return `<div class="onboarding">${top('PRÓLOGO / UN NUEVO COMIENZO')}<main id="main" class="intro-main" tabindex="-1"><section class="prologue"><div class="prologue-art"><div class="scene scene-1" role="img" aria-label="El Bosque de los Códigos al amanecer"></div><div class="prologue-letter"><span class="eyebrow">UNA CARTA DESDE EL BOSQUE DE LOS CÓDIGOS</span><p>«Encontramos cuatro bioformas. Chispa puede ayudarte a seguir su rastro.»</p><span>— Lía, guardiana de las pistas</span></div><span class="prologue-coordinates">AULADEX / EXPEDICIÓN 01—04</span></div><div class="prologue-copy"><span class="tag">TU HISTORIA EMPIEZA AQUÍ</span><h1>Toda aventura<br>empieza <em>contigo.</em></h1><p>Cuatro bioformas custodian desafíos de creación para el aula. Forja tu personaje y recibe a Chispa, tu compañera inicial.</p><p>Antes de cruzar el primer umbral, elige quién recorrerá este camino: un nombre, un rostro y una cualidad que te acompañe.</p>${returning?`<div class="returning-note">✦ Tus ${state.captured.length} bioformas y tu progreso te esperan. Completar tu personaje conserva toda tu aventura.</div>`:''}<button class="btn golden" data-action="${state.profileReady?'enter-league':'create-character'}">${state.profileReady?'Continuar mi aventura':'Crear mi entrenador/a'} <span>→</span></button>${state.profileReady?'<a class="profile-edit-link" href="#personaje">Personalizar mi personaje ↗</a>':''}<small>${storageOK?'Tu partida se guarda en este navegador. Encontrarás los cuatro gimnasios en la ruta.':'El guardado local está desactivado. Puedes descargar una copia desde Mi partida.'}</small></div></section><div class="prologue-steps"><span><b>01</b> Crea tu personaje</span><i>→</i><span><b>02</b> Explora cuatro gimnasios</span><i>→</i><span><b>03</b> Completa tu BioDex</span></div></main></div>`;}
-export function characterScreen(state){const a=AVATARS.find(a=>a.id===state.avatar)||AVATARS[0],t=TRAITS.find(t=>t.id===state.trait)||TRAITS[0];return `<div class="onboarding">${top(state.profileReady?'TU PERSONAJE / PERSONALIZACIÓN':'PASO 01 / TU PASAPORTE A LA LIGA')}<main id="main" class="character-main" tabindex="-1"><a class="back-link" href="#${state.profileReady?'ruta':'inicio'}">← ${state.profileReady?'Volver a mi aventura':'Volver al prólogo'}</a><div class="character-heading"><p class="eyebrow">EL CAMINO LLEVARÁ TU NOMBRE</p><h1>${state.profileReady?'Tu personaje,':'Antes de empezar,'}<br><em>${state.profileReady?'a tu manera.':'crea a tu entrenador/a.'}</em></h1><p>Elige tu avatar y completa tu credencial. Podrás cambiarla cuando quieras.</p></div><div class="character-layout"><aside class="character-preview" style="--avatar-color:${a.color}"><div class="credential-top"><span>AULADEX / CREDENCIAL</span><span>01—04</span></div><div class="portrait-frame">${portrait(a.id,'preview-portrait')}<span class="credential-star">${t.symbol}</span></div><p class="eyebrow">ENTRENADOR/A DE GAMIAULA</p><h2 id="preview-name">${escape(state.name||'Tu nombre aquí')}</h2><span class="credential-trait">${t.symbol} ${t.label}</span><p id="preview-motto">${escape(state.motto||t.text)}</p><div class="credential-badges"><span>◈</span><span>◇</span><span>✧</span><span>✦</span></div><small>${state.captured.length?`${state.captured.length} bioformas registradas · Tu progreso se conserva`:'Cuatro territorios esperan tu primera huella.'}</small></aside><form id="character-form" class="character-form"><fieldset><legend><span>01</span> ¿Cómo te llamas en esta aventura?</legend><label class="sr-only" for="character-name">Nombre o alias de entrenador/a</label><input id="character-name" name="trainer" minlength="2" maxlength="32" required autocomplete="off" value="${escape(state.name)}" placeholder="Escribe tu nombre o alias"><p class="field-help">Puedes usar un alias. Entre 2 y 32 caracteres.</p></fieldset><fieldset><legend><span>02</span> Elige tu avatar</legend><div class="avatar-options" role="group" aria-label="Avatares disponibles">${AVATARS.map(av=>`<button type="button" class="avatar-option ${state.avatar===av.id?'chosen':''}" data-action="choose-avatar" data-avatar="${av.id}" aria-pressed="${state.avatar===av.id}" aria-label="Elegir avatar ${av.label}: ${av.description}">${portrait(av.id)}<span>${av.label}</span><i aria-hidden="true">${state.avatar===av.id?'✓':'○'}</i></button>`).join('')}</div></fieldset><fieldset><legend><span>03</span> Tu sello de aventura</legend><div class="trait-options" role="group" aria-label="Cualidad que te acompaña">${TRAITS.map(tr=>`<button type="button" data-action="choose-trait" data-trait="${tr.id}" class="trait-option ${state.trait===tr.id?'chosen':''}" aria-pressed="${state.trait===tr.id}"><span>${tr.symbol}</span>${tr.label}</button>`).join('')}</div><p class="field-help">Un detalle para tu identidad. Todas las personas tienen los mismos retos y oportunidades.</p></fieldset><fieldset><legend><span>04</span> Una frase que te acompañe <small>(opcional)</small></legend><label class="sr-only" for="character-motto">Lema de tu entrenador/a</label><input id="character-motto" name="motto" maxlength="80" value="${escape(state.motto)}" placeholder="${escape(t.text)}"></fieldset><p id="character-error" class="error-text" role="alert"></p><div class="character-submit"><button class="btn" type="submit">${state.profileReady?'Guardar mi personaje':'Comenzar mi historia'} →</button><span>Tu personaje y tu progreso se guardan automáticamente.</span></div></form></div></main></div>`;}
+
+export function portrait(id,extra=''){
+ const a=AVATARS.find(item=>item.id===id)||AVATARS[0];
+ return `<span class="avatar avatar-${a.id} ${extra}" role="img" aria-label="Avatar ${a.label}"></span>`;
+}
+
+export function introScreen(state,storageOK,starter){
+ return `<section class="console-intro">
+  <div class="intro-copy">
+   <p class="eyebrow">DESATA TU CREATIVIDAD LÚDICA</p>
+   <h1>Ingreso a la aventura</h1>
+   <p>Forja tu personaje y conoce a Chispa. Cada gimnasio de la Liga reúne una práctica del curso, un combate y una bioforma por descubrir.</p>
+   <button class="btn golden" data-action="${state.profileReady?'enter-league':'create-character'}">${state.profileReady?'Continuar mi aventura':'Crear mi entrenador/a'} →</button>
+   <small>${storageOK?'Tu avance se guarda en este navegador.':'El guardado local está bloqueado. Puedes descargar una copia desde el menú.'}</small>
+  </div>
+  <div class="intro-chispa">${starter}<strong>Chispa</strong><small>Bioforma inicial · Luz</small></div>
+ </section>`;
+}
+
+export function characterScreen(state){
+ const a=AVATARS.find(item=>item.id===state.avatar)||AVATARS[0];
+ const t=TRAITS.find(item=>item.id===state.trait)||TRAITS[0];
+ return `<div class="forge-heading"><a class="back-link" href="#${state.profileReady?'ruta':'inicio'}">← ${state.profileReady?'La ruta':'Inicio'}</a><h1>Forja tu personaje</h1></div>
+ <div class="forge-layout">
+  <aside class="forge-stage" style="--skin:${a.color}" aria-label="Vista previa del personaje">
+   <span class="eyebrow">TU PERSONAJE</span>
+   <div class="forge-platform">${playerSprite(a.id,'forge-preview-actor')}</div>
+   <div><strong id="preview-name">${escape(state.name||'Tu nombre')}</strong><span class="forge-avatar-label">${escape(a.label)} · ${t.symbol} ${t.label}</span></div>
+  </aside>
+  <form id="character-form" class="forge-form">
+   <div class="forge-name"><label for="character-name">Nombre o alias</label><input id="character-name" name="trainer" minlength="2" maxlength="32" required autocomplete="off" value="${escape(state.name)}" placeholder="Entre 2 y 32 caracteres"></div>
+   <fieldset><legend>Elige tu avatar</legend><div class="forge-roster">
+    ${AVATARS.map(avatar=>`<button type="button" class="forge-choice" data-action="choose-avatar" data-avatar="${avatar.id}" aria-pressed="${state.avatar===avatar.id}" aria-label="Elegir avatar ${avatar.label}" title="${escape(avatar.description)}" style="--skin:${avatar.color}">
+     ${playerSprite(avatar.id,'forge-card-actor')}<span>${escape(avatar.label)}</span>
+    </button>`).join('')}
+   </div></fieldset>
+   <fieldset><legend>Sello de aventura</legend><div class="forge-traits">
+    ${TRAITS.map(trait=>`<button type="button" class="forge-trait" data-action="choose-trait" data-trait="${trait.id}" aria-pressed="${state.trait===trait.id}"><span aria-hidden="true">${trait.symbol}</span> ${trait.label}</button>`).join('')}
+   </div></fieldset>
+   <p id="character-error" class="error-text" role="alert"></p>
+   <button class="btn golden" type="submit">${state.profileReady?'Guardar mi personaje':'Forjar y conocer a Chispa'} →</button>
+  </form>
+ </div>`;
+}

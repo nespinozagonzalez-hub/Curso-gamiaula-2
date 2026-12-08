@@ -9,12 +9,13 @@ Pega la bienvenida y la aventura en sendas áreas de texto y medios. Para el pro
 ### Bienvenida
 
 ```html
-<iframe
-  src="https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/bienvenida-moodle.html"
-  title="Bienvenida · Desata tu creatividad lúdica"
-  width="100%" height="530"
-  style="display:block;width:100%;height:clamp(480px,52vw,530px);border:0;border-radius:16px">
-</iframe>
+<div style="position:relative;width:100%;padding-top:33.333%;overflow:hidden;border-radius:14px;background:#0a192d">
+  <iframe
+    src="https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/bienvenida-moodle.html?v=bioformas"
+    title="Bienvenida · Desata tu creatividad lúdica"
+    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0">
+  </iframe>
+</div>
 ```
 
 ### Programa formativo
@@ -41,7 +42,7 @@ Pega la bienvenida y la aventura en sendas áreas de texto y medios. Para el pro
 </iframe>
 ```
 
-El iframe de la aventura contiene la forja, la colección, las diapositivas y los combates. El navegador guarda la partida y permite exportar e importar una copia. La pantalla completa depende del navegador y del permiso del iframe. Cuando no está disponible, el botón activa la vista ampliada dentro del bloque.
+El iframe contiene la forja, el tutorial de captura, la colección, las diapositivas y los combates en una consola de altura fija. El contenido largo se desplaza dentro de la consola. El navegador guarda la partida y permite exportar e importar una copia. La pantalla completa depende del navegador y del permiso del iframe. Cuando no está disponible, el botón activa la vista ampliada dentro del bloque.
 
 ## Enlaces directos
 
