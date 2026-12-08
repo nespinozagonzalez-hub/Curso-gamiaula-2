@@ -1,21 +1,49 @@
 # Desata tu creatividad lúdica
 
-Curso práctico de GamiAula Academia. El sitio reúne la bienvenida, el programa y AulaDex, con un gimnasio independiente para cada una de las cuatro clases.
+Curso práctico de GamiAula Academia. GitHub Pages publica la rama `main` desde `/docs`.
 
-## Publicación y Moodle
+## Incrustar en Moodle
 
-GitHub Pages usa la rama `main` y la carpeta `/docs`. En Moodle, agrega los siguientes destinos como recursos URL que se abren en pestaña nueva. Usa el mismo origen para compartir la partida entre páginas.
+Pega cada bloque HTML en su propia área de texto y medios. En el programa, usa un recurso Archivo con [el programa en PDF](https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/programa-formativo.pdf), con la presentación «Incrustar» para verlo dentro de Moodle.
 
-| Recurso | Ruta en Pages |
+### Bienvenida
+
+```html
+<iframe
+  src="https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/bienvenida-moodle.html"
+  title="Bienvenida · Desata tu creatividad lúdica"
+  width="100%" height="530"
+  style="display:block;width:100%;height:clamp(480px,52vw,530px);border:0;border-radius:16px">
+</iframe>
+```
+
+### Ingreso a la aventura
+
+```html
+<h3>Ingreso a la aventura</h3>
+<iframe
+  src="https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/aventura/"
+  title="Ingreso a AulaDex · Forja, BioDex y cuatro gimnasios"
+  width="100%" height="850"
+  style="display:block;width:100%;height:87vh;min-height:620px;max-height:900px;border:0;border-radius:16px"
+  loading="lazy" allow="fullscreen" allowfullscreen>
+</iframe>
+```
+
+El iframe de la aventura contiene la forja, la colección, las diapositivas y los combates. El navegador guarda la partida y permite exportar e importar una copia. La pantalla completa depende del navegador y del permiso del iframe. Cuando no está disponible, el botón activa la vista ampliada dentro del bloque.
+
+## Enlaces directos
+
+| Recurso | Ruta |
 | --- | --- |
-| Bienvenida | `/` |
+| Bienvenida web | `/` |
 | Programa formativo | `/programa.html` |
-| Forja y BioDex | `/aventura/` |
-| Clase 1 · Archivo de las Pistas | `/aventura/gimnasio-1.html` |
-| Clase 2 · Estación de Preguntas | `/aventura/gimnasio-2.html` |
-| Clase 3 · Taller de las Series | `/aventura/gimnasio-3.html` |
-| Clase 4 · Faro Interactivo | `/aventura/gimnasio-4.html` |
+| Aventura | `/aventura/` |
+| Clase 1 · Archivo de las Pistas | `/aventura/#gimnasio-1` |
+| Clase 2 · Estación de Preguntas | `/aventura/#gimnasio-2` |
+| Clase 3 · Taller de las Series | `/aventura/#gimnasio-3` |
+| Clase 4 · Faro Interactivo | `/aventura/#gimnasio-4` |
 
-El programa, las diapositivas de práctica y las batallas usan cuatro clases numeradas, con calendario configurable desde Moodle. Las claves se entregan en clase y la verificación de progreso es local. Registra asistencia, quiz y certificado en Moodle.
+Las claves se entregan en clase. La asistencia, el quiz y el certificado se gestionan en Moodle.
 
-La aventura reutiliza el motor y el arte de [AulaDex · La Liga Invertida](https://github.com/nespinozagonzalez-hub/AulaDex-La-Liga-Invertida/tree/7fb4fea). Tiene un guardado independiente, con su propia forja y colección.
+La aventura reutiliza el motor y el arte de [AulaDex · La Liga Invertida](https://github.com/nespinozagonzalez-hub/AulaDex-La-Liga-Invertida/tree/7fb4fea), con su propia forja, colección y guardado.

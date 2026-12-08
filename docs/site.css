@@ -42,3 +42,13 @@ footer{border-top:1px solid var(--line);padding-block:1.3rem;color:#425472}
 @media(max-width:440px){.logo{width:112px}.nav{font-size:.83rem}.flow,.program .flow{grid-template-columns:1fr}}
 @page{size:A4;margin:15mm}
 @media print{body{font-size:10pt;background:#fff;color:#132943}.top .wrap{min-height:0}.top{background:#fff;padding-bottom:3mm}.logo{width:110px}.nav,.skip,.actions,footer{display:none!important}.wrap,.program .wrap{width:100%;max-width:none}.section{padding-block:3mm}.program h1{font-size:31pt;margin-top:0}.lead{font-size:11pt;margin:.5em 0}.flow,.program .flow{grid-template-columns:1fr 1fr;gap:2mm;margin-top:3mm}.card,.callout{break-inside:avoid;padding:3mm}h2{font-size:16pt}h3{font-size:12pt}p{margin:.35em 0}.kicker{margin-bottom:1mm}.meta{margin-top:2mm}}
+
+.moodle-welcome{background:#071e3b;color:#fff9ed}
+.welcome-board{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;min-height:100svh;gap:clamp(1rem,3.5vw,2.6rem);max-width:1180px;margin:auto;padding:clamp(.75rem,3vw,2rem)}
+.welcome-cover{display:block;width:100%;height:auto;border-radius:.7rem;border:1px solid #46a8a9}
+.welcome-copy h1{font-size:clamp(1.55rem,4vw,2.7rem);line-height:1.09;letter-spacing:-.04em;margin-bottom:.7rem}
+.welcome-copy p{margin:.6rem 0 1rem;color:#e7edf3}
+.welcome-steps{margin:0;padding-left:1.3rem}
+.welcome-steps li{margin:.4rem 0;padding-left:.2rem}
+.welcome-steps li::marker{color:#ffb24c;font-weight:800}
+@media(max-width:670px){.welcome-board{grid-template-columns:1fr;align-content:center;gap:.85rem}.welcome-copy p{margin:.45rem 0 .7rem}.welcome-steps li{margin:.25rem 0}}
