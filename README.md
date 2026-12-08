@@ -4,7 +4,7 @@ Curso práctico de GamiAula Academia. GitHub Pages publica la rama `main` desde 
 
 ## Incrustar en Moodle
 
-Pega cada bloque HTML en su propia área de texto y medios. En el programa, usa un recurso Archivo con [el programa en PDF](https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/programa-formativo.pdf), con la presentación «Incrustar» para verlo dentro de Moodle.
+Pega la bienvenida y la aventura en sendas áreas de texto y medios. Para el programa, usa un recurso Página y pega el bloque del programa en el contenido. Así se puede consultar dentro de Moodle y descargar el PDF.
 
 ### Bienvenida
 
@@ -14,6 +14,17 @@ Pega cada bloque HTML en su propia área de texto y medios. En el programa, usa 
   title="Bienvenida · Desata tu creatividad lúdica"
   width="100%" height="530"
   style="display:block;width:100%;height:clamp(480px,52vw,530px);border:0;border-radius:16px">
+</iframe>
+```
+
+### Programa formativo
+
+```html
+<iframe
+  src="https://nespinozagonzalez-hub.github.io/Curso-gamiaula-2/programa.html?moodle=1"
+  title="Programa formativo · Consulta y descarga del PDF"
+  width="100%" height="900"
+  style="display:block;width:100%;height:900px;border:0;border-radius:16px">
 </iframe>
 ```
 
